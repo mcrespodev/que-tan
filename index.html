@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¿Qué Tan?</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Ably CDN -->
+  <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="logo">QT</span>
+      <h1>¿Qué Tan?</h1>
+    </div>
+    <div class="right">
+      <span id="roomLabel" class="tag hidden"></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LOBBY -->
+    <section id="lobby" class="card">
+      <h2 class="mb-3">Lobby</h2>
+
+      <div class="accordion" id="lobbyAccordion">
+        <!-- Crear sala -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingCreate">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCreate" aria-expanded="true" aria-controls="collapseCreate">
+              Crear sala
+            </button>
+          </h2>
+          <div id="collapseCreate" class="accordion-collapse collapse" aria-labelledby="headingCreate" data-bs-parent="#lobbyAccordion">
+            <div class="accordion-body">
+              <div class="pane">
+                <label>Tema</label>
+                <input id="createTopic" class="form-control" placeholder="Ej: Despecho en canciones" />
+                <div class="row g-2 mt-1">
+                  <div class="col-md-6">
+                    <label>Mínimo</label>
+                    <input id="createAxis0" class="form-control" placeholder="Nada de despecho" />
+                  </div>
+                  <div class="col-md-6">
+                    <label>Máximo</label>
+                    <input id="createAxis100" class="form-control" placeholder="Despecho total" />
+                  </div>
+                </div>
+                <label class="mt-2">Tu nick</label>
+                <input id="createNick" class="form-control" placeholder="PedroGamer123" />
+                <button id="btnCreate" class="btn primary mt-3">Crear y entrar</button>
+                <p class="hint">Se generará un ID de sala y podrás invitar a otros jugadores.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unirse a una sala -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingJoin">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJoin" aria-expanded="false" aria-controls="collapseJoin">
+              Unirse a una sala
+            </button>
+          </h2>
+          <div id="collapseJoin" class="accordion-collapse collapse" aria-labelledby="headingJoin" data-bs-parent="#lobbyAccordion">
+            <div class="accordion-body">
+              <div class="pane">
+                <label>ID de sala</label>
+                <input id="joinRoomId" class="form-control" placeholder="room-abc123" />
+                <label class="mt-2">Tu nick</label>
+                <input id="joinNick" class="form-control" placeholder="MariaStreamer456" />
+                <button id="btnJoin" class="btn mt-3">Unirse</button>
+                <p class="hint">Pide a quien creó la sala que te comparta el link.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section id="game" class="card hidden">
+      <div class="game-top">
+        <div class="topic">
+          <div class="topic-line">
+            <span class="topic-name" id="topicName">Tema</span>
+          </div>
+          <div class="axis">
+            <span id="axis0">0</span>
+            <div class="axis-bar"></div>
+            <span id="axis100">100</span>
+          </div>
+        </div>
+        <div class="status">
+          <div class="timer" id="timer">00</div>
+          <div id="youTag" class="tag">Tú: <span id="youNick">-</span></div>
+        </div>
+      </div>
+
+      <div class="game-middle">
+        <!-- Gauge -->
+        <div id="gaugeMount" class="gauge-mount"></div>
+
+        <!-- Author panel (hint) -->
+        <div id="authorPanel" class="panel hidden">
+          <div class="secret">
+            Valor secreto: <span id="secretValue">—</span>
+          </div>
+          <label>Pista (sin números)</label>
+          <textarea id="hintText" rows="2" placeholder="Escribe tu pista..."></textarea>
+          <button id="btnPublishHint" class="btn primary">Publicar pista</button>
+        </div>
+
+        <!-- Guess panel -->
+        <div id="guessPanel" class="panel hidden">
+          <div class="row">
+            <div>Tu elección: <strong id="myGuessLabel">—</strong></div>
+          </div>
+          <div class="row">
+            <button id="btnConfirmGuess" class="btn primary">Confirmar</button>
+          </div>
+          <div class="row small muted">Valores válidos: 0, 5, 10, … 100</div>
+        </div>
+      </div>
+
+      <div class="game-bottom">
+        <div class="players card-lite">
+          <h4>Jugadores</h4>
+          <ul id="playersList"></ul>
+        </div>
+
+        <div class="results card-lite">
+          <h4>Resultados ronda</h4>
+          <div id="roundResults">—</div>
+        </div>
+
+        <div class="scores card-lite">
+          <h4>Puntuación</h4>
+          <table id="scoreTable" class="score-table">
+            <thead><tr><th>Jugador</th><th>Puntos</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span class="muted">Starter kit HTML/CSS/JS + Ably</span>
+    <a id="shareLink" class="link hidden" target="_blank" rel="noopener">Compartir sala</a>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script type="module" src="utils.js"></script>
+  <script type="module" src="gauge.js"></script>
+  <script type="module" src="net.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
